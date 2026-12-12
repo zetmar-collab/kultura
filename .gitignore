@@ -1,0 +1,5 @@
+node_modules/
+public/data/
+.wrangler/
+.claude/
+.dev.vars*

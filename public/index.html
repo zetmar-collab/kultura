@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Kultura w Polsce</title>
+  <meta name="description" content="Koncerty, wystawy i teatr w Twoim mieście i województwie.">
+  <meta name="theme-color" content="#1c1446">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <h1>Kultura w Polsce</h1>
+    <button id="install" type="button" hidden>Zainstaluj aplikację</button>
+  </header>
+
+  <div class="layout">
+    <form id="filters" class="filters" role="search">
+      <label>Miasto
+        <input id="city" list="cities" autocomplete="off" placeholder="np. Kraków">
+        <datalist id="cities"></datalist>
+      </label>
+      <label>Województwo
+        <select id="region"><option value="">Cała Polska</option></select>
+      </label>
+      <label>Szukaj w nazwie i opisie
+        <input id="text" type="search" autocomplete="off" placeholder="np. kolędy">
+      </label>
+      <label>Od dnia
+        <input id="from" type="date">
+      </label>
+      <label>Kolejność
+        <select id="order">
+          <option value="asc">Od najbliższych</option>
+          <option value="desc">Od najdalszych</option>
+        </select>
+      </label>
+      <button type="reset">Wyczyść filtry</button>
+    </form>
+
+    <main>
+      <div class="tabs" role="group" aria-label="Rodzaj wydarzenia">
+        <button type="button" data-category="" aria-pressed="true">Wszystkie</button>
+        <button type="button" data-category="koncert" aria-pressed="false">Koncerty</button>
+        <button type="button" data-category="wystawa" aria-pressed="false">Wystawy</button>
+        <button type="button" data-category="teatr" aria-pressed="false">Teatr</button>
+        <button type="button" data-category="inne" aria-pressed="false">Inne</button>
+      </div>
+      <p id="status" role="status">Wczytuję wydarzenia…</p>
+      <div id="list"></div>
+
+      <section class="elsewhere" aria-labelledby="elsewhere-title">
+        <h2 id="elsewhere-title">Szukaj też w innych serwisach</h2>
+        <ul id="links"></ul>
+      </section>
+      <footer>
+        <p>Wydarzenia pochodzą z serwisu <a href="https://www.gov.pl/web/kultura/odkryj-kulture" target="_blank" rel="noopener">Odkryj kulturę</a> Ministerstwa Kultury i Dziedzictwa Narodowego. Podział na rodzaje jest automatyczny i bywa niedokładny. Przed wyjściem sprawdź termin u organizatora.</p>
+        <p id="updated"></p>
+      </footer>
+    </main>
+  </div>
+</body>
+</html>

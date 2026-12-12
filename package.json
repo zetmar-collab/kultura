@@ -1,0 +1,11 @@
+{
+  "name": "kultura",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dane": "node scripts/fetch-data.mjs",
+    "start": "node server.mjs",
+    "test": "node --test"
+  }
+}
