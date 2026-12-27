@@ -1,5 +1,5 @@
 import { select, cityList, externalLinks, listDate, period, names, catalog } from './logic.js';
-import { validEvent, readData, safeUrl, todayPL } from './data.js';
+import { validEvent, readData, safeUrl, todayPL, check, activeCount } from './data.js';
 import { calendar } from './calendar.js';
 import { showMap } from './map.js';
 import { setupAlerts } from './push.js';
@@ -419,8 +419,13 @@ async function refresh() {
   try {
     const res = await fetch('data/events.json', { cache: 'no-store', signal: AbortSignal.timeout(14000) });
     const data = await readData(res);
-    if ('serviceWorker' in navigator && !navigator.serviceWorker.controller) {
-      navigator.serviceWorker.ready.then((reg) => reg.active?.postMessage({ type: 'warm' })).catch(() => {});
+    if ('caches' in window && !res.headers.has('X-Kultura-Cached')) {
+      const cache = await caches.open('kultura-v2').catch(() => null);
+      const old = await cache?.match('data/events.json').then(r => r && readData(r)).catch(() => null);
+      check(data, activeCount(old));
+      if (!old || Date.parse(old.updated) <= Date.parse(data.updated)) {
+        await cache?.put('data/events.json', Response.json(data)).catch(() => notice('Nie zapisano kopii offline.'));
+      }
     }
     if (updated && Date.parse(data.updated) < Date.parse(updated)) throw Error('Starsza kopia');
     events = catalog(data.events);

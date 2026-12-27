@@ -9,19 +9,28 @@ const OUT = new URL('../public/data/events.json', import.meta.url);
 
 setDefaultAutoSelectFamilyAttemptTimeout(8000);
 let res;
-for (let attempt = 1; attempt <= 3; attempt++) {
+const ci = !!process.env.GITHUB_ACTIONS;
+const attempts = ci ? 1 : 3;
+for (let attempt = 1; attempt <= attempts; attempt++) {
   try {
     res = await fetch(SOURCE, { signal: AbortSignal.timeout(25000) });
     if (res.status < 500) break;
   } catch (error) {
-    if (attempt === 3) throw error;
+    if (attempt === attempts && !ci) throw error;
   }
   await new Promise(resolve => setTimeout(resolve, 1500 * attempt));
 }
-if (!res.ok) throw new Error(`gov.pl odpowiedział kodem ${res.status}`);
+let html;
+if (res?.ok) html = await res.text();
+else if (ci) {
+  console.warn('Brak bezpośredniego połączenia z gov.pl. Pobieram tabelę przez Worker.');
+  const table = await fetch('https://kultura.zetmar.com.pl/api/source', { signal: AbortSignal.timeout(25000) });
+  if (!table.ok) throw Error('Brak tabeli z gov.pl');
+  html = '<pre id="registerData">' + JSON.stringify(await table.json()) + '</pre>';
+} else throw Error('Brak danych z gov.pl');
 
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
-const events = extractEvents(await res.text(), today);
+const events = extractEvents(html, today);
 // Pusta lista oznacza błąd źródła: nie nadpisujemy dobrych danych.
 if (events.length === 0) throw new Error('Brak nadchodzących wydarzeń; poprzedni plik zostaje.');
 

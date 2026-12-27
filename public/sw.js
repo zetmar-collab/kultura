@@ -36,15 +36,15 @@ async function events(cache) {
     const data = check(await readData(res), activeCount(old));
     if (old && Date.parse(data.updated) < Date.parse(old.updated)) throw Error('Starsza wersja');
     const fresh = Response.json(data, { headers: { 'X-Kultura': res.headers.get('X-Kultura') || 'online' } });
-    await cache.put(DATA, fresh.clone()).catch(() => {});
+    try {
+      await cache.put(DATA, fresh.clone());
+      fresh.headers.set('X-Kultura-Cached', '1');
+    } catch { /* Drugą próbę podejmie strona. */ }
     return fresh;
   } catch {
-    return old ? Response.json(old, { headers: { 'X-Kultura': 'offline' } }) : Response.error();
+    return old ? Response.json(old, { headers: { 'X-Kultura': 'offline', 'X-Kultura-Cached': '1' } }) : Response.error();
   }
 }
-self.addEventListener('message', (event) => {
-  if (event.data?.type === 'warm') event.waitUntil(caches.open(CACHE).then(events));
-});
 self.addEventListener('install', (event) =>
   event.waitUntil(
     (async () => {

@@ -61,3 +61,11 @@ test('starsza gałąź data nie zastępuje nowszej kopii wdrożeniowej', async (
     Response.json({ ...fixture('stare'), updated: '2026-12-23T00:00:00Z' }));
   assert.deepEqual(await res.json(), fixture('kopia'));
 });
+
+test('import zapasowy publikuje tylko tabelę gov.pl', async () => {
+  const data = 'Nazwa wydarzenia;Data / od';
+  const page = '<pre id="registerData">' + JSON.stringify({ data, extra: true }) + '</pre>';
+  const res = await get('/api/source', async () => new Response(page));
+  assert.deepEqual(await res.json(), { data });
+  assert.equal((await get('/api/source', async () => new Response('brak tabeli'))).status, 502);
+});
