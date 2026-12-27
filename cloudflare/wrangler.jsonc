@@ -6,10 +6,13 @@
   "compatibility_date": "2026-12-11",
   "workers_dev": false,
   "send_metrics": false,
+  "kv_namespaces": [{"binding":"ALERTS","id":"eb6f91db14574f31b3f0ec27f28415d5"}],
+  "triggers":{"crons":["*/30 * * * *"]},
+  "observability":{"enabled":true,"traces":{"enabled":true}},
   "assets": {
     "directory": "../public",
     "binding": "ASSETS",
-    "run_worker_first": ["/data/events.json"]
+    "run_worker_first": ["/data/events.json", "/api/*"]
   },
   "routes": [
     { "pattern": "kultura.zetmar.com.pl", "custom_domain": true }

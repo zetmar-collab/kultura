@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "deploy": "node ../scripts/fetch-data.mjs && npx --yes wrangler@4.173.1 deploy"
+    "deploy": "node ../scripts/fetch-data.mjs && wrangler deploy"
   }
 }
