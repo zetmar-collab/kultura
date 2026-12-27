@@ -20,13 +20,16 @@ for (let attempt = 1; attempt <= attempts; attempt++) {
   }
   await new Promise(resolve => setTimeout(resolve, 1500 * attempt));
 }
-let html;
+let html, sourceDate;
 if (res?.ok) html = await res.text();
 else if (ci) {
   console.warn('Brak bezpośredniego połączenia z gov.pl. Pobieram tabelę przez Worker.');
   const table = await fetch('https://kultura.zetmar.com.pl/api/source', { signal: AbortSignal.timeout(25000) });
   if (!table.ok) throw Error('Brak tabeli z gov.pl');
-  html = '<pre id="registerData">' + JSON.stringify(await table.json()) + '</pre>';
+  const row = await table.json();
+  sourceDate = row.updated;
+  if (!Number.isFinite(Date.parse(sourceDate)) || Date.now() - Date.parse(sourceDate) > 86400000) throw Error('Tabela wygasła');
+  html = '<pre id="registerData">' + JSON.stringify(row) + '</pre>';
 } else throw Error('Brak danych z gov.pl');
 
 const today = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Warsaw' }).format(new Date());
@@ -48,8 +51,9 @@ if (!previous && process.env.GITHUB_ACTIONS) {
   );
   if (prior.status !== 404) previous = await readData(prior);
 }
+if (previous && sourceDate && Date.parse(sourceDate) < Date.parse(previous.updated)) throw Error('Starsza tabela');
 const data = check(
-  { updated: new Date().toISOString(), source: SOURCE, events },
+  { updated: sourceDate || new Date().toISOString(), source: SOURCE, events },
   activeCount(previous, today),
 );
 const tmp = new URL('events-' + crypto.randomUUID() + '.tmp', OUT);

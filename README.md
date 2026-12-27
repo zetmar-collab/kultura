@@ -39,7 +39,7 @@ Publikacja po zmianach w kodzie, z katalogu `cloudflare` (wymaga zalogowanego Wr
 npm run deploy
 ```
 
-Dane odświeżają się same: codziennie `.github/workflows/data.yml` pobiera je z gov.pl na gałąź `data`, a Worker (`cloudflare/worker.mjs`) podaje je aplikacji. Gdy serwer GitHub Actions nie może połączyć się z gov.pl, import pobiera tę samą tabelę przez `/api/source` w Workerze. Aplikacja używa nowszej z poprawnych kopii na GitHubie i we wdrożeniu. GitHub wyłącza harmonogram po 60 dniach bez aktywności w repozytorium; włączysz go w zakładce Actions.
+Dane odświeżają się same: codziennie `.github/workflows/data.yml` pobiera je z gov.pl na gałąź `data`, a Worker (`cloudflare/worker.mjs`) podaje je aplikacji. Gdy serwer GitHub Actions nie może połączyć się z gov.pl, import pobiera tę samą tabelę przez `/api/source` w Workerze. Worker sprawdza tabelę co godzinę i w tle przy otwarciu listy w Polsce. Udane pobranie przechowuje w KV przez maksymalnie dobę, po 6 godzinach próbuje je odświeżyć. Aplikacja używa nowszej z poprawnych kopii na GitHubie i we wdrożeniu. GitHub wyłącza harmonogram po 60 dniach bez aktywności w repozytorium; włączysz go w zakładce Actions.
 
 ### Powiadomienia Web Push
 
